@@ -27,7 +27,7 @@ dependencies = [
   "tqdm",
   "packaging",
   "pyyaml",
-  "kagglesdk >= 0.1.38, < 1.0", # sync with kaggle-cli
+  "kagglesdk >= 0.1.40, < 1.0", # sync with kaggle-cli
 ]
 
 [project.urls]
