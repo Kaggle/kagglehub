@@ -1,5 +1,11 @@
 # Changelog
 
+## Next Release
+
+## v1.0.4 (December 21, 2026)
+
+* Require `kagglesdk >= 0.1.40, < 1.0` (synced with `kaggle-cli`).
+
 ## v1.0.3 (October 21, 2026)
 
 * Fix `competition_download` crashing with `AttributeError` when the server returns a `Last-Modified` header.
