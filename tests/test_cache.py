@@ -1,11 +1,13 @@
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest import mock
 
 from kagglehub.cache import (
     MODELS_CACHE_SUBFOLDER,
     Cache,
 )
+from kagglehub.config import CACHE_FOLDER_ENV_VAR_NAME
 from kagglehub.handle import ModelHandle
 from tests.fixtures import BaseTestCase
 
@@ -181,6 +183,21 @@ class TestCache(BaseTestCase):
 
             self.assertEqual(os.path.join(d, EXPECTED_MODEL_SUBDIR), deleted_path)
             self.assertFalse(os.path.exists(Cache().get_path(TEST_MODEL_HANDLE)))
+
+    def test_delete_from_cache_keeps_cache_folder_with_trailing_separator(self) -> None:
+        with TemporaryDirectory() as parent:
+            cache_folder = os.path.join(parent, "kagglehub")
+            os.makedirs(cache_folder)
+            with mock.patch.dict(os.environ, {CACHE_FOLDER_ENV_VAR_NAME: cache_folder + os.path.sep}):
+                self._download_test_model_to_cache()
+
+                Cache().delete_from_cache(TEST_MODEL_HANDLE)
+
+                self.assertFalse(os.path.exists(Cache().get_path(TEST_MODEL_HANDLE)))
+                # Only the empty folders inside the cache are removed: the cache folder itself and
+                # its parent must be left alone.
+                self.assertTrue(os.path.isdir(cache_folder))
+                self.assertTrue(os.path.isdir(parent))
 
     def test_delete_from_cache_with_path(self) -> None:
         with create_test_cache() as d:
