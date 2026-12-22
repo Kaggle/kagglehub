@@ -74,13 +74,7 @@ class Cache:
         if self._override_dir:
             return path
 
-        # Remove empty folders in the given path, up until the cache folder.
-        # Avoid using removedirs() because it may remove parents of the cache folder.
-        curr_dir = os.path.dirname(path)
-        while len(os.listdir(curr_dir)) == 0 and curr_dir != get_cache_folder():
-            parent_dir = os.path.dirname(curr_dir)
-            os.rmdir(curr_dir)
-            curr_dir = parent_dir
+        _remove_empty_parent_dirs(path)
         return path
 
 
@@ -121,15 +115,32 @@ def _delete_from_cache_folder(path: str) -> str | None:
         else:
             os.remove(path)
 
-        # Remove empty folders in the given path, up until the cache folder.
-        # Avoid using removedirs() because it may remove parents of the cache folder.
-        curr_dir = os.path.dirname(path)
-        while len(os.listdir(curr_dir)) == 0 and curr_dir != get_cache_folder():
-            parent_dir = os.path.dirname(curr_dir)
-            os.rmdir(curr_dir)
-            curr_dir = parent_dir
+        _remove_empty_parent_dirs(path)
         return path
     return None
+
+
+def _normalize_dir(path: str) -> str:
+    return os.path.normcase(os.path.abspath(path))
+
+
+def _remove_empty_parent_dirs(path: str) -> None:
+    """Remove the empty folders above `path`, stopping at the cache folder.
+
+    Avoid using removedirs() because it may remove parents of the cache folder.
+    Both paths are normalized before they are compared, so a cache folder given with a trailing
+    separator or `..` segments (e.g. `KAGGLEHUB_CACHE=/data/kagglehub/`) is still recognized,
+    and the walk never goes above it.
+    """
+    cache_folder = _normalize_dir(get_cache_folder())
+    curr_dir = _normalize_dir(os.path.dirname(path))
+    while (
+        curr_dir != cache_folder
+        and os.path.commonpath([curr_dir, cache_folder]) == cache_folder
+        and len(os.listdir(curr_dir)) == 0
+    ):
+        os.rmdir(curr_dir)
+        curr_dir = os.path.dirname(curr_dir)
 
 
 def mark_as_incomplete(handle: ResourceHandle, path: str | None = None) -> None:
