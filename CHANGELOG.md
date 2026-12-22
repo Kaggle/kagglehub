@@ -2,6 +2,8 @@
 
 ## Next Release
 
+* Fix deleting a cached resource (e.g. with `force_download=True`) also removing the cache folder and its empty parent folders when `KAGGLEHUB_CACHE` ends with a path separator.
+
 ## v1.0.4 (December 21, 2026)
 
 * Require `kagglesdk >= 0.1.40, < 1.0` (synced with `kaggle-cli`).
