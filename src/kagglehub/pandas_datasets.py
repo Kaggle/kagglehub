@@ -83,7 +83,7 @@ def load_pandas_dataset(
         ValueError: If the file extension is not supported or the file fails to read
     """
     pandas_kwargs = {} if pandas_kwargs is None else pandas_kwargs
-    file_extension = os.path.splitext(path)[1]
+    file_extension = os.path.splitext(path)[1].lower()
     read_function = _validate_read_function(file_extension, sql_query)
 
     # Now that everything has been validated, we can start downloading and processing

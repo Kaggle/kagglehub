@@ -2,6 +2,8 @@
 
 ## Next Release
 
+* Match file extensions case-insensitively when loading datasets with pandas and Polars.
+
 ## v1.0.4 (December 21, 2026)
 
 * Require `kagglesdk >= 0.1.40, < 1.0` (synced with `kaggle-cli`).

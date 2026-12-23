@@ -2,6 +2,7 @@ import io
 import logging
 import os
 from typing import Any
+from unittest.mock import patch
 
 import polars as pl
 
@@ -10,7 +11,7 @@ from tests.fixtures import BaseTestCase
 
 from .server_stubs import dataset_download_stub as stub
 from .server_stubs import serv
-from .utils import AUTO_COMPRESSED_FILE_NAME, create_test_cache
+from .utils import AUTO_COMPRESSED_FILE_NAME, create_test_cache, get_test_file_path
 
 DATASET_HANDLE = "lastplacelarry/fake-dataset"
 TEST_SPLIT_SIZE = 1
@@ -21,6 +22,26 @@ EXCEL_FILE = "my-spreadsheet.xlsx"
 SHAPES_COLUMNS = ["shape", "degrees", "sides", "color", "date"]
 SHAPES_ROW_COUNT = 3
 SHAPES_COLUMNS_SUBSET = ["shape", "sides", "date"]
+
+
+class TestDatasetExtensions(BaseTestCase):
+    def test_mixed_case_tsv_preserves_download_path(self) -> None:
+        path = "Data/Shapes.TsV"
+        for adapter, module in [
+            (KaggleDatasetAdapter.PANDAS, "pandas_datasets"),
+            (KaggleDatasetAdapter.POLARS, "polars_datasets"),
+        ]:
+            with (
+                self.subTest(adapter=adapter),
+                patch(
+                    f"kagglehub.{module}.dataset_download", return_value=get_test_file_path("shapes.tsv")
+                ) as download,
+            ):
+                frame = dataset_load(adapter, DATASET_HANDLE, path)
+                download.assert_called_once_with(DATASET_HANDLE, path)
+                if isinstance(frame, pl.LazyFrame):
+                    frame = frame.collect()
+                self.assertEqual(list(frame.columns), SHAPES_COLUMNS)
 
 
 class TestLoadHfDataset(BaseTestCase):
