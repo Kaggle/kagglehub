@@ -108,7 +108,7 @@ def load_polars_dataset(
         ValueError: If the file extension is not supported or the file fails to read
     """
     polars_kwargs = {} if polars_kwargs is None else polars_kwargs
-    file_extension = os.path.splitext(path)[1]
+    file_extension = os.path.splitext(path)[1].lower()
     io_function, io_frame_type = _validate_io_function(file_extension, sql_query, polars_frame_type)
 
     # Now that everything has been validated, we can start downloading and processing
