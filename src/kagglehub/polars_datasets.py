@@ -15,9 +15,9 @@ from kagglehub.datasets import PolarsFrameType, dataset_download
 
 # This is a thin wrapper around pl.read_database so we get the connection
 # closing for free after we've produced the DataFrame
-def wrapped_read_database(sql_query: str, path: str) -> pl.DataFrame:
+def wrapped_read_database(sql_query: str, path: str, **kwargs: Any) -> pl.DataFrame:  # noqa: ANN401
     with sqlite3.connect(path) as conn:
-        df = pl.read_database(sql_query, conn)
+        df = pl.read_database(sql_query, conn, **kwargs)
         return df
 
 
