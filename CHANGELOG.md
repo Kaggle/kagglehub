@@ -2,6 +2,8 @@
 
 ## Next Release
 
+* Forward `pandas_kwargs` and `polars_kwargs` to the SQLite readers in `dataset_load`, including query parameters and schema options.
+
 ## v1.0.4 (December 21, 2026)
 
 * Require `kagglesdk >= 0.1.40, < 1.0` (synced with `kaggle-cli`).

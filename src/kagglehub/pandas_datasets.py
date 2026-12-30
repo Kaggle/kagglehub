@@ -15,9 +15,9 @@ from kagglehub.datasets import dataset_download
 
 # This is a thin wrapper around pd.read_sql_query so we get the connection
 # closing for free after we've produced the DataFrame
-def wrapped_read_sql_query(sql_query: str, path: str) -> pd.DataFrame:
+def wrapped_read_sql_query(sql_query: str, path: str, **kwargs: Any) -> pd.DataFrame:  # noqa: ANN401
     with sqlite3.connect(path) as conn:
-        df = pd.read_sql_query(sql_query, conn)
+        df = pd.read_sql_query(sql_query, conn, **kwargs)
         return df
 
 

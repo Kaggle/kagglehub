@@ -2,6 +2,7 @@ import io
 import logging
 import os
 from typing import Any
+from unittest import mock
 
 import polars as pl
 
@@ -21,6 +22,7 @@ EXCEL_FILE = "my-spreadsheet.xlsx"
 SHAPES_COLUMNS = ["shape", "degrees", "sides", "color", "date"]
 SHAPES_ROW_COUNT = 3
 SHAPES_COLUMNS_SUBSET = ["shape", "sides", "date"]
+SHAPES_DB = os.path.join(os.path.dirname(__file__), "data", "shapes.db")
 
 
 class TestLoadHfDataset(BaseTestCase):
@@ -250,6 +252,17 @@ class TestLoadPandasDataset(BaseTestCase):
         with create_test_cache():
             self._load_pandas_sqlite_dataset_and_assert_loaded()
 
+    def test_pandas_sqlite_dataset_with_reader_kwargs(self) -> None:
+        with mock.patch("kagglehub.pandas_datasets.dataset_download", return_value=SHAPES_DB):
+            df = dataset_load(
+                KaggleDatasetAdapter.PANDAS,
+                DATASET_HANDLE,
+                "shapes.db",
+                sql_query="SELECT shape, color FROM shapes WHERE sides = ?",
+                pandas_kwargs={"params": [3], "index_col": "shape"},
+            )
+            self.assertEqual({"triangle": "green"}, df["color"].to_dict())
+
 
 class TestLoadPolarsDataset(BaseTestCase):
     @classmethod
@@ -403,6 +416,19 @@ class TestLoadPolarsDataset(BaseTestCase):
     def test_polars_sqlite_dataset_succeeds(self) -> None:
         with create_test_cache():
             self._load_polars_sqlite_dataset_and_assert_loaded()
+
+    def test_polars_sqlite_dataset_with_reader_kwargs(self) -> None:
+        with mock.patch("kagglehub.polars_datasets.dataset_download", return_value=SHAPES_DB):
+            df = dataset_load(
+                KaggleDatasetAdapter.POLARS,
+                DATASET_HANDLE,
+                "shapes.db",
+                polars_frame_type=PolarsFrameType.DATA_FRAME,
+                sql_query="SELECT shape, sides FROM shapes WHERE sides = ?",
+                polars_kwargs={"execute_options": {"parameters": [4]}, "schema_overrides": {"sides": pl.Int32}},
+            )
+            self.assertEqual([("square", 4)], df.rows())
+            self.assertEqual(pl.Int32, df.schema["sides"])
 
     def test_polars_columns_subset_succeeds(self) -> None:
         with create_test_cache():
