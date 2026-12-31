@@ -237,7 +237,7 @@ def _get_notebook_output_archive_path(handle: NotebookHandle) -> str:
         NOTEBOOKS_CACHE_SUBFOLDER,
         handle.owner,
         handle.notebook,
-        "output-{handle.version!s}.archive",
+        f"output-{handle.version!s}.archive",
     )
 
 
@@ -304,7 +304,7 @@ def _get_notebook_output_completion_marker_filepath(handle: NotebookHandle, path
         NOTEBOOKS_CACHE_SUBFOLDER,
         handle.owner,
         handle.notebook,
-        "output-{handle.version!s}.complete",
+        f"output-{handle.version!s}.complete",
     )
 
 

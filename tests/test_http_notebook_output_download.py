@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import kagglehub
@@ -8,10 +9,11 @@ from tests.fixtures import BaseTestCase
 
 from .server_stubs import notebook_output_download_stub as stub
 from .server_stubs import serv
-from .utils import create_test_cache
+from .utils import AUTO_COMPRESSED_FILE_NAME, create_test_cache
 
 INVALID_ARCHIVE_NOTEBOOK_OUTPUT_HANDLE = "invalid/invalid/invalid/invalid/invalid"
 VERSIONED_NOTEBOOK_OUTPUT_HANDLE = "khsamaha/simple-lightgbm-kaggle-sticker-sales-py/versions/2"
+OTHER_VERSIONED_NOTEBOOK_OUTPUT_HANDLE = "khsamaha/simple-lightgbm-kaggle-sticker-sales-py/versions/1"
 UNVERSIONED_NOTEBOOK_OUTPUT_HANDLE = "khsamaha/simple-lightgbm-kaggle-sticker-sales-py"
 TEST_FILEPATH = "foo.txt"
 TEST_CONTENTS = "foo"
@@ -49,8 +51,7 @@ class TestHttpNotebookOutputDownload(BaseTestCase):
         self.assertEqual(sorted(expected_files), sorted(os.listdir(notebook_path)))
 
         # Assert that the archive file has been deleted
-        archive_path = get_cached_archive_path(parse_notebook_handle(notebook_handle))
-        self.assertFalse(os.path.exists(archive_path))
+        self.assertEqual([], list(Path(d).rglob("*.archive")))
 
     def _download_test_file_and_assert_downloaded(self, d: str, notebook_handle: str, **kwargs) -> None:  # noqa: ANN003
         notebook_path = kagglehub.notebook_output_download(notebook_handle, path=TEST_FILEPATH, **kwargs)
@@ -74,6 +75,25 @@ class TestHttpNotebookOutputDownload(BaseTestCase):
             self._download_notebook_output_and_assert_downloaded(
                 d, VERSIONED_NOTEBOOK_OUTPUT_HANDLE, EXPECTED_NOTEBOOK_SUBDIR
             )
+
+    def test_download_is_not_skipped_when_only_another_version_is_complete(self) -> None:
+        with create_test_cache() as d:
+            kagglehub.notebook_output_download(OTHER_VERSIONED_NOTEBOOK_OUTPUT_HANDLE)
+            # Creates the folder of version 2 without downloading its full output.
+            kagglehub.notebook_output_download(VERSIONED_NOTEBOOK_OUTPUT_HANDLE, path=AUTO_COMPRESSED_FILE_NAME)
+
+            self._download_notebook_output_and_assert_downloaded(
+                d,
+                VERSIONED_NOTEBOOK_OUTPUT_HANDLE,
+                EXPECTED_NOTEBOOK_SUBDIR,
+                expected_files=[AUTO_COMPRESSED_FILE_NAME, TEST_FILEPATH],
+            )
+
+    def test_archive_path_differs_between_versions(self) -> None:
+        self.assertNotEqual(
+            get_cached_archive_path(parse_notebook_handle(OTHER_VERSIONED_NOTEBOOK_OUTPUT_HANDLE)),
+            get_cached_archive_path(parse_notebook_handle(VERSIONED_NOTEBOOK_OUTPUT_HANDLE)),
+        )
 
     def test_versioned_dataset_download_with_path(self) -> None:
         with create_test_cache() as d:

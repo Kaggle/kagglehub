@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from unittest import mock
 
 import kagglehub
@@ -71,15 +72,14 @@ class TestHttpPackageImport(BaseTestCase):
     @parameterized(*YES_INPUTS)
     def test_package_unversioned_succeeds(self, input_value: str) -> None:
         with mock.patch("builtins.input", return_value=input_value) as mock_input:
-            with create_test_cache():
+            with create_test_cache() as d:
                 package = kagglehub.package_import(UNVERSIONED_PACKAGE_HANDLE)
 
                 mock_input.assert_called_once()
                 self.assertIn("foo", dir(package))
                 self.assertEqual("baz", package.foo())
 
-                archive_path = get_cached_archive_path(parse_package_handle(UNVERSIONED_PACKAGE_HANDLE))
-                self.assertFalse(os.path.exists(archive_path))
+                self.assertEqual([], list(Path(d).rglob("*.archive")))
 
     @parameterized("no", "NO", "n", "", "anything but yes")
     def test_package_versioned_aborts(self, input_value: str) -> None:
