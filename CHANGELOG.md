@@ -2,6 +2,8 @@
 
 ## Next Release
 
+* Fix `notebook_output_download` sharing one completion marker and one archive path between all versions of a notebook, which could return an incomplete version as if it was fully downloaded. Full notebook outputs (packages included) cached by an earlier release are downloaded again on first use, which needs a connection.
+
 ## v1.0.4 (December 21, 2026)
 
 * Require `kagglesdk >= 0.1.40, < 1.0` (synced with `kaggle-cli`).
